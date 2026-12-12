@@ -11,15 +11,16 @@
   if(page==='schedule')mountSchedule(panel,version,url);else mountAnalytics(panel,main,version,url);
  };
  function mountSchedule(panel,version,url){
+  const states={available:'작업가능',deadline:'마감임박',holiday:'휴일',closed:'마감'};
   let shown=today().slice(0,7),dates=latestData['callendar-setting']?.dates||{};
-  const card=make('section',undefined,'dash-card'),heading=make('div',undefined,'dash-heading'),label=make('h3'),days=make('div',undefined,'schedule-grid'),status=make('p','날짜를 눌러 작업가능·마감임박·휴일을 설정하세요. 과거 날짜는 자동으로 마감됩니다.','dash-muted');
+  const card=make('section',undefined,'dash-card'),heading=make('div',undefined,'dash-heading'),label=make('h3'),days=make('div',undefined,'schedule-grid'),status=make('p','날짜를 눌러 작업가능·마감임박·휴일·마감을 선택하세요. 과거 날짜는 자동으로 마감됩니다.','dash-muted');
   const change=delta=>{const d=new Date(shown+'-01T12:00:00+09:00');d.setUTCMonth(d.getUTCMonth()+delta);shown=dateKey(d).slice(0,7);render();};
   heading.append(button('이전 달',()=>change(-1)),label,button('다음 달',()=>change(1)));card.append(heading,status,days);panel.append(card);
   function render(){label.textContent=shown.replace('-','년 ')+'월';days.replaceChildren();for(const name of ['일','월','화','수','목','금','토'])days.append(make('div',name,'schedule-weekday'));
    const [year,month]=shown.split('-').map(Number),first=new Date(Date.UTC(year,month-1,1)).getUTCDay(),count=new Date(Date.UTC(year,month,0)).getUTCDate();for(let i=0;i<first;i++)days.append(make('div'));
-   for(let day=1;day<=count;day++){const key=shown+'-'+String(day).padStart(2,'0'),past=key<today(),value=past?'closed':dates[key]||'available';const el=button('',()=>choose(key));el.className='schedule-day '+value;el.append(make('strong',String(day)),make('small',({available:'작업가능',deadline:'마감임박',holiday:'휴일',closed:'마감'})[value]));el.disabled=past;el.setAttribute('aria-label',key+' '+el.textContent);days.append(el);}
+   for(let day=1;day<=count;day++){const key=shown+'-'+String(day).padStart(2,'0'),past=key<today(),value=past?'closed':dates[key]||'available';const el=button('',()=>choose(key));el.className='schedule-day '+value;el.append(make('strong',String(day)),make('small',states[value]));el.disabled=past;el.setAttribute('aria-label',key+' '+el.textContent);days.append(el);}
   }
-  function choose(key){const modal=dialog(key+' 일정'),note=make('p','저장할 상태를 선택하세요.');modal.append(note);for(const [type,label] of [['available','작업가능'],['deadline','마감임박'],['holiday','휴일']])modal.append(button(label,async()=>{
+  function choose(key){const modal=dialog(key+' 일정'),note=make('p','저장할 상태를 선택하세요.');modal.append(note);for(const [type,label] of Object.entries(states))modal.append(button(label,async()=>{
    if(version!==connectionVersion||!linked())return;modal.querySelectorAll('button').forEach(b=>b.disabled=true);
    try{await fbSet('callendar-setting/dates/'+key,type);const token=await ensureFreshToken();const r=await fetch(url+'/.settings/rules.json',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('일정 공개 읽기 권한 확인 실패');const rules=await r.json();rules.rules['callendar-setting']={...(rules.rules['callendar-setting']||{}),'.read':true};const put=await fetch(url+'/.settings/rules.json',{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(rules)});if(!put.ok)throw Error('메인페이지 일정 읽기 설정 실패');if(version!==connectionVersion)return;dates[key]=type;render();modal.close();modal.remove();status.textContent=key+' '+label+' 저장 완료';}catch(e){note.textContent=e.message;modal.querySelectorAll('button').forEach(b=>b.disabled=false);}
   }));}
