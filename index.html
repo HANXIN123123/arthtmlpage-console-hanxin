@@ -400,6 +400,12 @@ ul,ol{list-style:none;}
 .order-saving{pointer-events:none;opacity:.75;}
 .order-hint,.order-status{font-size:12px;line-height:1.6;color:var(--text-sub);margin-bottom:10px;}
 .order-status{color:var(--main);min-height:20px;}
+#historyTrigger[hidden],#historyError[hidden],#historyFilter[hidden]{display:none!important}
+#historyError{font-size:12px;color:#ae3257;padding:8px}
+#historyFilter{width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--main-pale);color:var(--main-dark)}
+#historyRows{list-style:none;padding:0;margin:0}
+#historyRows li{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--border);font-size:14px;overflow-wrap:anywhere}
+#historyRows time,#historyStatus{color:var(--text-sub);font-size:13px;font-variant-numeric:tabular-nums}
 </style>
 <style>
 .connection-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;}
@@ -466,6 +472,11 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
       </nav>
     </div>
     <div class="sidebar-footer">
+      <p role="status" id="historyError" hidden>로그인 기록 저장 실패</p>
+      <button class="updates-trigger" id="historyTrigger" hidden type="button" title="콘솔 사용자 로그" aria-label="콘솔 사용자 로그" aria-haspopup="dialog" aria-controls="historyDialog">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 20v-1a7 7 0 0 1 10-6"/><circle cx="17" cy="17" r="5"/><path d="M17 14v3l2 1"/></svg>
+        <span>콘솔 사용자 로그</span>
+      </button>
       <button class="updates-trigger" id="updatesTrigger" type="button" title="업데이트 로그"
               aria-label="업데이트 로그" aria-haspopup="dialog" aria-controls="updatesDialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg>
@@ -566,6 +577,17 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   </div>
 </div>
 
+<dialog class="updates-dialog" id="historyDialog" aria-labelledby="historyTitle">
+  <header class="updates-header">
+    <h2 id="historyTitle">콘솔 사용자 로그</h2>
+    <form method="dialog"><button type="submit" class="updates-close" aria-label="닫기" autofocus>✕</button></form>
+  </header>
+  <div class="release-log">
+    <select id="historyFilter" aria-label="계정 선택" hidden></select>
+    <p id="historyStatus" role="status"></p>
+    <ul id="historyRows"></ul>
+  </div>
+</dialog>
 <dialog class="updates-dialog" id="updatesDialog" aria-labelledby="updatesTitle">
   <header class="updates-header">
     <h2 id="updatesTitle">업데이트 로그</h2>
@@ -577,6 +599,15 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   </header>
   <div class="release-log">
     <details class="release-entry" name="console-releases" open>
+      <summary>
+        <span class="release-meta"><span class="release-version">0.0.4 ver</span><time datetime="2026-12-19">2026년 12월 19일</time></span>
+        <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ul class="release-changes">
+        <li>모든 작가님의 메인페이지 견적 계산기가 아트머그 커미션 페이지의 가격 옵션과 자동으로 연동됩니다.</li>
+      </ul>
+    </details>
+    <details class="release-entry" name="console-releases">
       <summary>
         <span class="release-meta"><span class="release-version">0.0.3 ver</span><time datetime="2026-12-12">2026년 12월 12일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -617,6 +648,119 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
 <footer style="text-align:center;padding:16px;font-size:12px"><a href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보 안내</a></footer>
 <script src="https://accounts.google.com/gsi/client"></script>
 <script>
+const consoleHistory = (() => {
+  const owner = 'luminous3288@gmail.com';
+  const key = 'AIzaSyBOCXf64EIJCpiI5pdjOZVE7DZCWGG30dQ';
+  const database = 'https://artmug-console-default-rtdb.firebaseio.com/';
+  const el = id => document.getElementById(id);
+  const dialog = el('historyDialog'), trigger = el('historyTrigger');
+  const filter = el('historyFilter'), list = el('historyRows'), status = el('historyStatus');
+  const format = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  let active = null, rows = [];
+
+  async function request(url, options) {
+    const response = await fetch(url, {cache:'no-store', ...options});
+    if (!response.ok) throw Error('콘솔 인증 또는 기록 요청 실패');
+    return response.json();
+  }
+  async function db(session, path, patch) {
+    if (Date.now() >= session.until) {
+      const refreshed = await request('https://securetoken.googleapis.com/v1/token?key='+key, {
+        method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:session.refresh})
+      });
+      session.token = refreshed.id_token;
+      session.refresh = refreshed.refresh_token;
+      session.until = Date.now()+3300000;
+    }
+    if (active !== session) throw Error('세션 종료');
+    return request(database+path+'.json?auth='+encodeURIComponent(session.token),
+      patch ? {method:'PATCH',body:JSON.stringify(patch)} : {});
+  }
+  async function record(session, accessToken) {
+    const result = await request('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+key, {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({requestUri:location.origin+'/',returnSecureToken:true,
+        postBody:new URLSearchParams({providerId:'google.com',access_token:accessToken}).toString()})
+    });
+    if (!result.idToken || result.email !== session.email || active !== session) throw Error('계정 확인 실패');
+    const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(result.idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0))));
+    Object.assign(session,{token:result.idToken,refresh:result.refreshToken,until:Date.now()+3300000});
+    await db(session,'',{
+      ['accounts/'+result.localId]:{email:session.email,role:session.email===owner?'admin':'user'},
+      ['logins/'+result.localId+'/'+claims.auth_time]:{'.sv':'timestamp'}
+    });
+    return true;
+  }
+  function render(){
+    const visible = rows.filter(row=>!filter.value || filter.value===row.uid);
+    status.textContent = '최근 30일 · 한국 시간 · 로그인 '+visible.length+'회';
+    list.replaceChildren();
+    for (const row of visible) {
+      const item = document.createElement('li');
+      const email = document.createElement('strong'), time = document.createElement('time');
+      email.textContent = row.email;
+      time.textContent = format.format(row.stamp);
+      item.append(email,time);
+      list.append(item);
+    }
+  }
+  filter.onchange = render;
+  trigger.onclick = async () => {
+    const session = active;
+    if (!session || session.email!==owner) return;
+    dialog.showModal();
+    status.textContent='로그인 기록을 불러오는 중입니다…';
+    filter.hidden=true;
+    list.replaceChildren();
+    try {
+      if (!await session.ready) throw Error('인증 실패');
+      const logs = await db(session,'logins');
+      const users = await db(session,'accounts');
+      if (active!==session || !dialog.open) return;
+      const expired = {};
+      rows=[];
+      filter.replaceChildren(new Option('전체 계정 ('+Object.keys(users||{}).length+')',''));
+      for(const [uid,user] of Object.entries(users||{})){
+        filter.add(new Option(user.email+' · '+(user.role==='admin'?'관리자':'일반'),uid));
+      }
+      const cutoff = Date.now()-30*86400000;
+      for (const [uid,entries] of Object.entries(logs||{})){
+        for(const [id,stamp] of Object.entries(entries)){
+          if(stamp<=cutoff) expired['logins/'+uid+'/'+id]=null;
+          else rows.push({uid,email:users?.[uid]?.email||'알 수 없는 계정',stamp});
+        }
+      }
+      rows.sort((a,b)=>b.stamp-a.stamp);
+      filter.hidden=false;
+      render();
+      if(Object.keys(expired).length) await db(session,'',expired).catch(()=>{
+        if(active===session) status.textContent+=' · 만료 기록 정리 실패';
+      });
+    } catch {
+      if(active===session) status.textContent='기록을 불러오지 못했습니다. 다시 로그인해 주세요.';
+    }
+  };
+  return {
+    start(email, token){
+      const session = active = {email};
+      trigger.hidden=email!==owner;
+      session.ready=record(session,token).catch(()=>{
+        if(active===session) el('historyError').hidden=false;
+        return false;
+      });
+    },
+    clear(){
+      active=null;
+      trigger.hidden=true;
+      el('historyError').hidden=true;
+      dialog.close();
+      rows=[];
+      filter.replaceChildren();
+      list.replaceChildren();
+      status.textContent='';
+    }
+  };
+})();
 /* ============================================================
    0. 사이드바 / 메뉴 전환 (로그인 이후 동작)
 ============================================================ */
@@ -785,6 +929,7 @@ loginBtn.addEventListener('click', async () => {
   try {
     await requestToken({ silent: false, scopes:[...new Set([...BASIC_SCOPES,...MANAGEMENT_SCOPES,...DRIVE_SCOPES])].join(' ') });
     await fetchUserInfo();
+    consoleHistory.start(authState.email, authState.accessToken);
     showApp();
     showLatestUpdates();
     const previousProject = savedProjectId();
@@ -810,6 +955,7 @@ function showApp(){
 
 logoutBtn.addEventListener('click', () => {
   authenticationVersion++;
+  consoleHistory.clear();
   if(authState.accessToken && google.accounts.oauth2.revoke){
     try { google.accounts.oauth2.revoke(authState.accessToken, () => {}); } catch (e) {}
   }
