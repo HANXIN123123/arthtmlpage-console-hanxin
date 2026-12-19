@@ -8,8 +8,114 @@
  function dialog(title){const el=make('dialog',undefined,'dash-dialog'),head=make('div',undefined,'dash-heading'),close=button('닫기',()=>{el.close();el.remove();});head.append(make('h3',title),close);el.append(head);document.body.append(el);el.addEventListener('cancel',()=>el.remove());el.showModal();return el;}
  window.mountProjectDashboard=function(page,panel,main){
   const version=connectionVersion,url=fbState.databaseURL;
-  if(page==='schedule')mountSchedule(panel,version,url);else mountAnalytics(panel,main,version,url);
+  if(page==='schedule')mountScheduleTabs(panel,main,version,url);else mountAnalytics(panel,main,version,url);
  };
+ function mountScheduleTabs(panel,main,version,url){
+  const tabs=make('div',undefined,'schedule-tabs'),calendar=make('div'),slots=make('div');
+  let initialized=false;
+  const calendarTab=button('일정 캘린더 관리',()=>show(false));
+  const slotTab=button('일정 슬롯 관리',()=>show(true));
+  tabs.append(calendarTab,slotTab);
+  panel.append(tabs,calendar,slots);
+  function show(edit){
+   calendar.hidden=edit;
+   slots.hidden=!edit;
+   calendarTab.setAttribute('aria-pressed',String(!edit));
+   slotTab.setAttribute('aria-pressed',String(edit));
+   if(edit&&!initialized){
+    initialized=true;
+    if(main.features?.slots!==true){
+     slots.append(make('p',(main.name||'현재 연결된 계정')+'의 페이지에는 슬롯 카테고리가 존재하지 않습니다.','dash-card'));
+    }else mountSlots(slots,version,url);
+   }
+  }
+  mountSchedule(calendar,version,url);
+  show(false);
+ }
+
+ function slotMonths(start){
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(start)||start<'2000-01'||start>'9999-10')return [];
+  const [y,m]=start.split('-').map(Number);
+  return [0,1,2].map(offset=>new Date(Date.UTC(y,m-1+offset,1)).toISOString().slice(0,7));
+ }
+ async function mountSlots(panel,version,url){
+  const current=()=>version===connectionVersion&&linked()&&panel.isConnected&&fbState.databaseURL===url;
+  const card=make('section',undefined,'dash-card slot-editor');
+  const note=make('p','예약 슬롯을 불러오는 중입니다.','dash-muted');
+  note.setAttribute('role','status');
+  card.append(make('h3','월별 예약 슬롯'),note);
+  panel.replaceChildren(card);
+  const endpoint=url+'/callendar-setting/slots.json';
+  try{
+   const token=await ensureFreshToken();
+   if(!current())return;
+   const response=await fetch(endpoint,{cache:'no-store',headers:{Authorization:'Bearer '+token,'X-Firebase-ETag':'true'}});
+   if(!response.ok)throw Error('슬롯을 불러오지 못했습니다.');
+   const data=await response.json();
+   let etag=response.headers.get('ETag');
+   if(!current())return;
+   const draft=structuredClone(data?.months||{});
+   const start=make('input'),label=make('label','표시 시작 월'),grid=make('div',undefined,'slot-grid');
+   start.type='month';start.min='2000-01';start.max='9999-10';start.value=data?.startMonth||today().slice(0,7);
+   label.append(start);
+   const save=button('슬롯 저장',saveSlots);
+   note.textContent='시작 월부터 3개월이 표시됩니다. 전체 슬롯은 월 0~30개이며, 0개로 설정하면 예약을 받지 않습니다.';
+   card.append(label,grid,save,note);
+   function valid(row){
+    return row&&Number.isInteger(row.total)&&row.total>=0&&row.total<=30&&Number.isInteger(row.booked)&&row.booked>=0&&row.booked<=row.total;
+   }
+   function draw(){
+    grid.replaceChildren();
+    const months=slotMonths(start.value);
+    save.disabled=!months.length;
+    if(!months.length){note.textContent='올바른 시작 월을 선택해 주세요.';return;}
+    for(const key of months){
+     const row=draft[key]??={total:0,booked:0};
+     const box=make('div'),summary=make('strong');
+     box.append(make('h4',key.replace('-','년 ')+'월'));
+     function update(){
+      summary.textContent=valid(row)?'예약 가능 '+(row.total-row.booked)+'개':'전체 수와 예약 완료 수를 확인해 주세요.';
+      summary.classList.toggle('invalid',!valid(row));
+     }
+     for(const [field,title] of [['total','전체 슬롯'],['booked','예약 완료']]){
+      const l=make('label',title),input=make('input');
+      input.type='number';input.min=0;input.max=30;input.step=1;input.required=true;
+      input.value=Number.isInteger(row[field])?row[field]:'';
+      input.setAttribute('aria-label',key+' '+title);
+      input.oninput=()=>{row[field]=input.valueAsNumber;note.textContent='변경 사항을 저장해 주세요.';update();};
+      l.append(input);box.append(l);
+     }
+     box.append(summary);grid.append(box);update();
+    }
+   }
+   start.onchange=()=>{note.textContent='선택한 3개월의 설정을 저장합니다.';draw();};
+   draw();
+   async function saveSlots(){
+    const keys=slotMonths(start.value);
+    if(!keys.length||!keys.every(k=>valid(draft[k]))){
+     note.textContent='전체 슬롯은 0~30 사이의 정수로, 예약 완료 수는 0부터 전체 슬롯 수까지 입력해 주세요.';return;
+    }
+    const value={startMonth:start.value,months:{...data?.months,...Object.fromEntries(keys.map(k=>[k,draft[k]]))}};
+    const inputs=card.querySelectorAll('input,button');
+    inputs.forEach(el=>el.disabled=true);
+    note.textContent='저장 중입니다…';
+    try{
+     const token=await ensureFreshToken();
+     if(!current())return;
+     const result=await fetch(endpoint,{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(etag?{'if-match':etag}:{})},body:JSON.stringify(value)});
+     if(result.status===412)throw Error('다른 곳에서 슬롯이 바뀌었습니다. 다시 불러온 후 수정해 주세요.');
+     if(!result.ok)throw Error('저장에 실패했습니다. 프로젝트 권한을 확인해 주세요.');
+     if(!current())return;
+     latestData['callendar-setting']={...latestData['callendar-setting'],slots:value};
+     await mountSlots(panel,version,url);
+     const status=panel.querySelector('[role=status]');
+     if(status)status.textContent='슬롯을 저장했습니다. '+status.textContent;
+    }catch(e){note.textContent=e.message;inputs.forEach(el=>el.disabled=false);}
+   }
+  }catch(e){note.textContent=e.message;}
+  const reload=button('다시 불러오기',()=>mountSlots(panel,version,url));
+  card.append(reload);
+ }
  function mountSchedule(panel,version,url){
   const states={available:'작업가능',deadline:'마감임박',holiday:'휴일',closed:'마감'};
   let shown=today().slice(0,7),dates=latestData['callendar-setting']?.dates||{};

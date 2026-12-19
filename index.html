@@ -420,7 +420,7 @@ ul,ol{list-style:none;}
 details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
 @media(max-width:750px){.connection-grid{grid-template-columns:1fr;}}
 </style>
-<link rel="stylesheet" href="./dashboard.css">
+<link rel="stylesheet" href="./dashboard.css?v=0.0.5">
 <link rel="stylesheet" href="./portfolio-editor.css?v=0.0.2">
 </head>
 <body>
@@ -599,6 +599,17 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   </header>
   <div class="release-log">
     <details class="release-entry" name="console-releases" open>
+      <summary>
+        <span class="release-meta"><span class="release-version">0.0.5 ver</span><time datetime="2026-12-20">2026년 12월 20일</time></span>
+        <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ul class="release-changes">
+        <li>일정 관리를 ‘일정 캘린더 관리’와 ‘일정 슬롯 관리’로 나눴습니다. 기존 날짜별 일정은 그대로 유지됩니다.</li>
+        <li>예약 슬롯을 지원하는 페이지에서는 시작 월과 3개월간의 전체 슬롯 수, 예약 완료 수를 설정할 수 있습니다. 저장하면 메인페이지에 바로 반영됩니다.</li>
+        <li>슬롯이 없는 페이지에는 미지원 안내가 표시됩니다.</li>
+      </ul>
+    </details>
+    <details class="release-entry" name="console-releases">
       <summary>
         <span class="release-meta"><span class="release-version">0.0.4 ver</span><time datetime="2026-12-19">2026년 12월 19일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1295,7 +1306,7 @@ async function getImageBlobUrl(fileId) {
 <script src="./portfolio-store.js?v=0.0.2"></script>
 <script src="./portfolio-editor.js?v=0.0.2"></script>
 <script src="./page-connection.js"></script>
-<script src="./dashboard.js?v=0.0.3"></script>
+<script src="./dashboard.js?v=0.0.5"></script>
 <script src="./analytics-setup.js"></script>
 <script src="./page-links.js?v=0.0.1"></script>
 </body>
