@@ -422,7 +422,7 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
 </style>
 <link rel="stylesheet" href="./dashboard.css?v=0.0.5">
 <link rel="stylesheet" href="./portfolio-editor.css?v=0.0.2">
-<link rel="stylesheet" href="./theme-editor.css?v=0.0.6">
+<link rel="stylesheet" href="./theme-editor.css?v=0.0.7">
 </head>
 <body>
 
@@ -605,6 +605,17 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   </header>
   <div class="release-log">
     <details class="release-entry" name="console-releases" open>
+      <summary>
+        <span class="release-meta"><span class="release-version">0.0.7 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
+        <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ul class="release-changes">
+        <li>아트머그 테마 적용 대상을 ‘PC와 모바일 모두’, ‘PC만’, ‘모바일만’, ‘적용 안 함’ 중에서 선택할 수 있습니다.</li>
+        <li>‘적용 안 함’은 OFF와 같습니다. 디자인을 보관하고 ON으로 바꾸면 마지막 적용 대상으로 돌아갑니다.</li>
+        <li>모바일에서도 상단 메뉴와 로고 배경, 접수 표시, 가격 옵션, 문의·주문 버튼, 문의 및 후기 링크에 테마 색상이 적용됩니다.</li>
+      </ul>
+    </details>
+    <details class="release-entry" name="console-releases">
       <summary>
         <span class="release-meta"><span class="release-version">0.0.6 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1341,7 +1352,7 @@ async function getImageBlobUrl(fileId) {
 <script src="./dashboard.js?v=0.0.5"></script>
 <script src="./analytics-setup.js"></script>
 <script src="./page-links.js?v=0.0.1"></script>
-<script type="module" src="./theme-editor.js?v=0.0.6"></script>
+<script type="module" src="./theme-editor.js?v=0.0.7"></script>
 </body>
 </html>
 

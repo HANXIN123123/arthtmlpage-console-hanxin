@@ -59,7 +59,16 @@ function editor(saved,etag,current){
         <label class="th-switch"><input type="checkbox" role="switch" id="th-edit"><i></i>테마 수정 시작</label>
       </div>
     </div>
-    <p class="th-info" role="status"></p>
+    <div class="th-card th-target">
+      <h3 id="th-target-title">테마 적용 대상</h3>
+      <div class="th-choices" role="radiogroup" aria-labelledby="th-target-title">
+        <label><input type="radio" name="th-device" value="both"><span>PC와 모바일 모두</span></label>
+        <label><input type="radio" name="th-device" value="pc"><span>PC만</span></label>
+        <label><input type="radio" name="th-device" value="mobile"><span>모바일만</span></label>
+        <label><input type="radio" name="th-device" value="none"><span>적용 안 함</span></label>
+      </div>
+      <p class="th-info" role="status"></p>
+    </div>
     <form hidden novalidate>
       <fieldset>
         <div class="th-layout">
@@ -91,7 +100,7 @@ function editor(saved,etag,current){
           <aside class="th-card th-preview">
             <h3>미리보기</h3>
             <iframe sandbox="allow-same-origin" title="커미션 테마 미리보기"></iframe>
-            <p>저장하면 실제 아트머그와 메인페이지에 함께 적용됩니다.</p>
+            <p>선택한 기기의 아트머그와 메인페이지에 적용됩니다.</p>
           </aside>
         </div>
         <div class="th-actions">
@@ -105,20 +114,39 @@ function editor(saved,etag,current){
   const enabled=find('#th-enabled'), badge=find('.th-switch b'), info=find('.th-info');
   const preview=find('iframe'),status=find('.th-actions [role=status]'),state=find('.th-state'),save=find('.th-save');
   const control=k=>form.elements.namedItem(k);
+  const choices=Array.from(panel.querySelectorAll('[name="th-device"]'));
+  const labels={both:'PC와 모바일 모두',pc:'PC만',mobile:'모바일만'};
+  // OFF remembers the last target. Unpublished themes use the selection on first save.
+  let lastTarget=Object.hasOwn(labels,saved?.target)?saved.target:'both';
+  let initial='both';
   function showSwitch(){
-    enabled.checked=saved?.enabled===true;
+    const selected=saved?(saved.enabled===true?lastTarget:'none'):initial;
+    const on=selected!=='none';
+    for(const input of choices)input.checked=input.value===selected;
+    enabled.checked=!!saved&&on;
     enabled.disabled=!saved;
     badge.textContent=enabled.checked?'ON':'OFF';
-    state.textContent=!saved?'기본 테마':enabled.checked?'사용자 테마 적용 중':'기본 테마 · 설정 보관 중';
-    info.textContent=!saved?'처음 저장하면 테마가 적용됩니다.':enabled.checked?'OFF로 바꾸면 저장값을 유지한 채 기본 디자인을 표시합니다.':'저장한 테마를 표시하려면 ON으로 바꾸세요.';
-    find('.th-preview p').textContent=saved&&!enabled.checked?'현재 OFF 상태입니다. 저장해도 공개 페이지는 기본 디자인을 유지합니다.':'저장하면 아트머그와 메인페이지에 함께 적용됩니다.';
+    state.textContent=!saved?'기본 테마':on?labels[selected]+' 적용 중':'기본 테마 · 설정 보관 중';
+    info.textContent=!saved?'처음 저장할 때 선택한 대상에 적용됩니다.':on?
+      '대상을 바꾸면 마지막으로 저장한 테마가 바로 적용됩니다. 편집 중인 변경 사항은 저장할 때 반영됩니다.':
+      '두 페이지 모두 기본 디자인입니다. ON으로 바꾸면 이전 대상('+labels[lastTarget]+')에 다시 적용됩니다.';
+    find('.th-preview p').textContent=on?'저장 시 적용 대상 · '+labels[selected]:'저장해도 공개 페이지는 기본 디자인을 유지합니다.';
+  }
+  function selectTarget(key){
+    if(busy){showSwitch();return;}
+    const on=key!=='none';
+    const target=on?key:lastTarget;
+    if(!saved){
+      initial=key;
+      lastTarget=target;
+      showSwitch();
+      return;
+    }
+    commit({...saved,enabled:on,target},true);
   }
   showSwitch();
-  enabled.onchange=()=>{
-    const on=enabled.checked;
-    if(!saved || busy){showSwitch();return;}
-    commit({...saved,enabled:on},true);
-  };
+  for(const input of choices)input.onchange=()=>{if(input.checked)selectTarget(input.value)};
+  enabled.onchange=()=>selectTarget(enabled.checked?lastTarget:'none');
   toggle.onchange=()=>{form.hidden=!toggle.checked;if(toggle.checked)draw()};
   for(const [name,preset] of Object.entries(palettes)){
     const b=document.createElement('button');
@@ -193,6 +221,7 @@ function editor(saved,etag,current){
   async function commit(value,switchOnly=false){
     if(busy||!current()||!connected())return;
     busy=field.disabled=toggle.disabled=enabled.disabled=true;
+    for(const input of choices)input.disabled=true;
     info.textContent='저장 중…';
     notice('');
     try{
@@ -207,6 +236,8 @@ function editor(saved,etag,current){
       if(!res.ok)throw Error('저장하지 못했습니다. 프로젝트 권한을 확인해 주세요.');
       etag=res.headers.get('etag');
       saved=value;
+      lastTarget=saved?.target??'both';
+      initial='both';
       showSwitch();
       if(value){
         latestData.theme=value;
@@ -227,8 +258,12 @@ function editor(saved,etag,current){
         if(!switchOnly)notice(info.textContent,true);
       }
     }
-    finally{busy=field.disabled=toggle.disabled=false;enabled.disabled=!saved}
+    finally{
+      busy=field.disabled=toggle.disabled=false;
+      enabled.disabled=!saved;
+      for(const input of choices)input.disabled=false;
+    }
   }
-  form.onsubmit=e=>{e.preventDefault();const theme=draw();if(theme)commit({...theme,enabled:saved?saved.enabled===true:true})};
+  form.onsubmit=e=>{e.preventDefault();const theme=draw();if(theme)commit({...theme,enabled:saved?saved.enabled===true:initial!=='none',target:lastTarget})};
   find('.th-reset').onclick=()=>{if(confirm('저장한 테마를 지우고 아트머그 기본 주황색과 메인페이지 원래 디자인으로 되돌릴까요?'))commit(null)};
 }
