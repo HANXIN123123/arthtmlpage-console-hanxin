@@ -63,3 +63,5 @@
 .th-choices input:disabled+span{opacity:.65;cursor:wait}
 .th-target .th-info{margin:10px 0 0}
 @container(max-width:550px){.th-choices{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}}
+
+#page-theme .th-choices.th-limited{grid-template-columns:repeat(2,minmax(0,1fr))}
