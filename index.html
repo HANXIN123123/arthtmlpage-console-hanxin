@@ -129,7 +129,16 @@ ul,ol{list-style:none;}
 .updates-close{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:var(--text-sub);}
 .updates-close:hover{background:var(--main-pale);color:var(--main-dark);}
 .release-log{display:grid;align-content:start;gap:10px;overflow:auto;padding:18px clamp(16px,4vw,26px) 24px;}
-.release-entry{border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.release-entry{border:1px solid var(--border);border-radius:12px;}
+#updatesDialog[open]{display:flex;flex-direction:column;}
+#updatesDialog .updates-header{flex:none;}
+#updatesDialog .release-log{
+  display:block;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;overflow-wrap:anywhere;
+}
+#updatesDialog .release-entry+.release-entry{margin-top:10px;}
+#updatesDialog .release-entry summary{border-radius:11px;}
+#updatesDialog .release-entry[open] summary{border-radius:11px 11px 0 0;}
 .release-entry summary{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 14px;list-style:none;color:var(--text);
@@ -603,19 +612,8 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
       </button>
     </form>
   </header>
-  <div class="release-log">
+  <div class="release-log" tabindex="0" role="region" aria-label="버전별 업데이트 내역">
     <details class="release-entry" name="console-releases" open>
-      <summary>
-        <span class="release-meta"><span class="release-version">0.0.7 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
-        <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <ul class="release-changes">
-        <li>아트머그 테마 적용 대상을 ‘PC와 모바일 모두’, ‘PC만’, ‘모바일만’, ‘적용 안 함’ 중에서 선택할 수 있습니다.</li>
-        <li>‘적용 안 함’은 OFF와 같습니다. 디자인을 보관하고 ON으로 바꾸면 마지막 적용 대상으로 돌아갑니다.</li>
-        <li>모바일에서도 상단 메뉴와 로고 배경, 접수 표시, 가격 옵션, 문의·주문 버튼, 문의 및 후기 링크에 테마 색상이 적용됩니다.</li>
-      </ul>
-    </details>
-    <details class="release-entry" name="console-releases">
       <summary>
         <span class="release-meta"><span class="release-version">0.0.6 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -623,8 +621,10 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
       <ul class="release-changes">
         <li>포트폴리오 관리 아래에 ‘아트머그 테마 설정’을 추가했습니다. 이용 권한이 있는 계정에서 사용할 수 있습니다.</li>
         <li>색상, 그라데이션, 배경, 영역별 웹폰트와 마우스 포인터를 미리 보고 커미션 페이지와 메인페이지에 함께 적용할 수 있습니다.</li>
-        <li>‘테마 적용’을 OFF로 바꾸면 설정을 보관한 채 기본 디자인을 표시합니다. ON으로 바꾸면 마지막으로 저장한 테마를 다시 적용합니다.</li>
-        <li>테마를 켜면 아트머그 홈 로고의 배경, 로그인·회원가입 버튼, 상세·가격 옵션 제목과 문의·주문 버튼에도 테마 색상이 적용됩니다.</li>
+        <li>테마 적용 대상을 ‘PC와 모바일 모두’, ‘PC만’, ‘모바일만’, ‘적용 안 함’ 중에서 선택할 수 있습니다.</li>
+        <li>PC에서는 홈 로고 배경, 로그인·회원가입 버튼, 상세·가격 옵션 제목과 문의·주문 버튼에 테마 색상이 적용됩니다.</li>
+        <li>모바일에서는 상단 메뉴와 로고 배경, 접수 표시, 가격 옵션, 문의·주문 버튼과 문의·후기 링크에 테마 색상이 적용됩니다.</li>
+        <li>‘적용 안 함’이나 OFF를 선택하면 디자인이 보관됩니다. ON으로 바꾸면 마지막 적용 대상에 저장한 테마가 다시 표시됩니다.</li>
         <li>‘초기화’를 누르면 저장한 테마를 지우고 기본 디자인으로 돌아갑니다.</li>
       </ul>
     </details>
