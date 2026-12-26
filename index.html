@@ -154,6 +154,16 @@ ul,ol{list-style:none;}
 .release-meta time{font-size:13px;color:var(--text-sub);font-variant-numeric:tabular-nums;}
 .release-chevron{flex-shrink:0;color:var(--main-dark);}
 .release-entry[open] .release-chevron{transform:rotate(180deg);}
+.release-promo{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;
+  margin:14px 14px 0;padding:12px 14px;border-radius:10px;
+  background:linear-gradient(115deg,#51319d,#7b38ae);color:#fff;
+  font-size:14px;font-weight:700;line-height:1.55;word-break:keep-all;text-decoration:none;
+}
+.release-promo span:first-child{text-wrap:balance;}
+.release-promo span:last-child{display:inline-flex;align-items:center;gap:4px;text-decoration:underline;text-underline-offset:3px;}
+.release-promo:hover{filter:brightness(1.1);}
+.release-promo:focus-visible{outline:3px solid var(--main-dark);outline-offset:3px;}
 .release-changes{display:grid;gap:8px;padding:14px 16px 16px 34px;list-style:disc;font-size:14px;line-height:1.65;}
 .release-changes li::marker{color:var(--main);}
 
@@ -618,6 +628,9 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
         <span class="release-meta"><span class="release-version">0.0.6 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
+      <a class="release-promo" href="https://artmug.kr/index.php?channel=view&amp;uid=26315" target="_blank" rel="noopener noreferrer">
+        <span>"아트머그 테마 설정" 옵션 개발 완료!</span> <span>구경하러 가기! <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+      </a>
       <ul class="release-changes">
         <li>포트폴리오 관리 아래에 ‘아트머그 테마 설정’을 추가했습니다. 이용 권한이 있는 계정은 연결한 메인페이지별로 테마를 설정할 수 있습니다.</li>
         <li>색상, 그라데이션, 배경, 영역별 웹폰트와 마우스 포인터를 미리 보고 커미션 페이지와 메인페이지에 함께 적용할 수 있습니다.</li>
