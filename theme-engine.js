@@ -76,24 +76,15 @@ export function createTheme(input){
     +rule('#cont_qna .listTh,#cont_after .listTh,#goodsOrder .opBox1,#list_qna td.qcontent:hover,#list_after tr:hover>td',{background:soft,color:t.ink,'border-color':t.line})
     +rule('#wrapBody .gray,#goodsOrder .guide,#copyArea .copyText',{color:t.muted})
     +rule('#cont_after td,#cont_qna td,#goodsOrder .orderline,#rightInfo,#profile,#goodsInfo,#footer',{ 'border-color':t.line });
-  let main=base
-    +rule(':root',{'--main':t.accent,'--main-dark':t.accent,'--main-light':t.gradient?t.end:t.accent,'--accent':t.gradient?t.end:t.accent,'--accent2':t.gradient?t.end:t.accent,'--main-pale':soft,'--main-pale2':soft,'--bg':t.page,'--text':t.ink,'--text-sub':t.muted,'--border':t.line,'--white':t.surface})
-    +rule('.topnav,.main-acc-item,.main-acc-header,.main-acc-body,.profile-sheet,.form-card,.estimate-card,.review-card,.notice-step,.section-bg,.calendar-grid,.inquiry-dialog,.mob-menu,.about-hero-banner',card)
-    +rule('.main-acc-header.open,.step-circle,.portfolio-cat-tabs,.est-cat-header,.hero-eyebrow,.about-motto,.cal-day.today',{background:soft,color:t.accent,'border-color':t.line})
-    +rule('.hero-cta,.pf-tab-btn.active,.topnav-menu a:last-child,.notice-alert,.usage-table th,.form-copy-btn,.copy-btn,.btn-copy,.form-submit,.pf-type-btn.active,.est-add-btn',accent)
-    +rule('.hero-name em,.deadline-banner strong',{background:t.gradient?paint:'linear-gradient('+t.accent+','+t.accent+')','background-clip':'text','-webkit-background-clip':'text','-webkit-text-fill-color':'transparent'})
-    +rule('.profile-name,.main-acc-title,.review-card-text,.hero-name,.topnav-menu a:not(:last-child),.about-motto,.notice-step h4',{color:t.ink})
-    +rule('.hero-tagline,.about-count,.about-count span,.form-card h3,.estimate-card h3,.topnav-logo,.receipt-total,.calendar-month,.main-acc-icon',{color:t.accent})
-    +rule('.hero-desc,.about-intro,.about-subtitle,.deadline-banner small,.review-card-top,.notice-step p',{color:t.muted});
   const targets={
-    body:['body,body :where(div,span,p,a,li,dt,dd,td,th,ol,button,input,select,textarea,label,small,strong,em,h1,h2,h3,h4):not(.fa,[class*="fa-"])','body,body :where(div,span,p,a,li,td,th,button,input,select,textarea,label,small,strong,em,h1,h2,h3,h4):not(.fa)'],
-    nav:['#topUtil,#top_menu','#topnav,.topnav,.mob-menu'],
-    title:['#goodsName .gName,#wrInfo .nic_name,#goods_head .goods_title,#profile .nic_name,#cont_qna .s_title,#cont_after .s_title','.hero-name,.main-acc-title,.section-title,.profile-name,.deadline-banner,.about-motto'],
-    question:['#cont_qna','.form-card,.inquiry-dialog'],
-    review:['#cont_after','.review-card'],
-    button:['body.sub .btn1,body.sub .btn2,#wrapBody :is(button,.btn_order,.btn_qna,.sBtn1,.sBtn2,.addBtn,.contact)','#hero .hero-cta,body button,.pf-tab-btn,.btn-copy']
+    body:'body,body :where(div,span,p,a,li,dt,dd,td,th,ol,button,input,select,textarea,label,small,strong,em,h1,h2,h3,h4):not(.fa,[class*="fa-"])',
+    nav:'#topUtil,#top_menu',
+    title:'#goodsName .gName,#wrInfo .nic_name,#goods_head .goods_title,#profile .nic_name,#cont_qna .s_title,#cont_after .s_title',
+    question:'#cont_qna',
+    review:'#cont_after',
+    button:'body.sub .btn1,body.sub .btn2,#wrapBody :is(button,.btn_order,.btn_qna,.sBtn1,.sBtn2,.addBtn,.contact)'
   };
-  for(const [zone,[outer,inner]] of Object.entries(targets)){
+  for(const [zone,outer] of Object.entries(targets)){
     const source=input[zone]??'';
     if(typeof source!=='string'||source.length>3000)throw Error(fontError);
     t[zone]=source.trim();
@@ -103,19 +94,27 @@ export function createTheme(input){
     common+=face+'\n';
     const font={'font-family':face.match(/font-family:("[^"]+")/)[1]+',sans-serif'};
     const set=sel=>rule(zone==='body'?sel:':is('+sel+'),:is('+sel+') *:not(.fa,[class*="fa-"],i,svg)',font);
-    artmug+=set(outer);main+=set(inner);
+    artmug+=set(outer);
   }
-  return {version:1,enabled:true,settings:t,code:{artmug:common+artmug,main:common+main}};
+  return {version:1,enabled:true,settings:t,code:{artmug:common+artmug}};
 }
+// Legacy v1 records can have code.main. Never forward it or inject it into an artist page.
+export function validatedArtmugTheme(value){
+  if(value?.version!==1 || value.enabled!==true || !value.settings)return null;
+  try{
+    const theme=createTheme(value.settings);
+    if(theme.code.artmug===value.code?.artmug)return {...theme,target:value.target??'both'};
+  }catch{}
+  return null;
+}
+
 export function applyTheme(value,area,doc=document){
+  const theme=validatedArtmugTheme(value);
+  // Cached v2 sync clients expect a boolean before relaying to the parent.
+  if(area==='main')return !!theme;
+  if(area!=='artmug')return false;
   const id='hanxin-commission-theme';
-  let css='';
-  if(value?.version===1 && value.enabled===true && value.settings){
-    try{
-      const generated=createTheme(value.settings).code[area];
-      if(generated && generated===value.code?.[area])css=generated;
-    }catch{}
-  }
+  const css=theme?.code.artmug;
   const current=doc.getElementById(id);
   if(!css){current?.remove();return false;}
   const style=current||doc.createElement('style');

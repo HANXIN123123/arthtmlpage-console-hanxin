@@ -1,4 +1,4 @@
-import {defaults,zones,createTheme,applyTheme} from './theme-engine.js?v=1';
+import {defaults,zones,createTheme,applyTheme} from './theme-engine.js?v=outer1';
 
 const panel=document.getElementById('page-theme');
 const paid='이 기능은 유료 추가 기능입니다';
@@ -92,7 +92,7 @@ async function refresh(){
     const res=await fetch(database+'/theme.json',{cache:'no-store',headers:{Authorization:'Bearer '+token,'X-Firebase-ETag':'true'}});
     if(!res.ok||!res.headers.get('etag'))throw Error();
     const value=await res.json();
-    if(value!==null && (value?.version!==1 || !value.settings || !value.code?.main || !value.code.artmug)){
+    if(value!==null && (value?.version!==1 || !value.settings || !value.code?.artmug)){
       if(current())message('기존 테마 데이터의 형식을 확인해 주세요.');
       return;
     }
@@ -165,7 +165,7 @@ function editor(saved,etag,current,site,connected,access){
           <aside class="th-card th-preview">
             <h3>미리보기</h3>
             <iframe sandbox="allow-same-origin" title="커미션 테마 미리보기"></iframe>
-            <p>선택한 기기의 아트머그와 메인페이지에 적용됩니다.</p>
+            <p>선택한 기기의 아트머그 화면에만 적용됩니다. 작가 메인페이지의 디자인은 그대로 유지됩니다.</p>
           </aside>
         </div>
         <div class="th-actions">
@@ -211,7 +211,7 @@ function editor(saved,etag,current,site,connected,access){
     badge.textContent=enabled.checked?'ON':'OFF';
     state.textContent=!saved?'기본 테마':on?labels[selected]+' 적용 중':'기본 테마 · 설정 보관 중';
     info.textContent=!saved?'처음 저장하면 이 프로젝트의 테마가 공개 읽기 전용으로 설정됩니다. 허용된 기기에서만 적용할 수 있습니다.':on?
-      '대상을 바꾸면 마지막으로 저장한 테마가 바로 적용됩니다. 편집 중인 변경 사항은 저장할 때 반영됩니다.':
+      '테마는 아트머그 화면에만 적용됩니다. 대상을 바꾸면 저장된 테마가 즉시 반영되며, 작가 메인페이지는 그대로 유지됩니다.':
       '기본 디자인이 표시됩니다. ON으로 바꾸면 이전 대상('+labels[lastTarget]+')에 다시 적용됩니다.';
     find('.th-preview p').textContent=on?'저장 시 적용 대상 · '+labels[selected]:'저장해도 공개 페이지는 기본 디자인을 유지합니다.';
   }
@@ -362,5 +362,5 @@ function editor(saved,etag,current,site,connected,access){
     }
   }
   form.onsubmit=e=>{e.preventDefault();const theme=draw();if(theme)commit({...theme,enabled:saved?saved.enabled===true:initial!=='none',target:lastTarget})};
-  find('.th-reset').onclick=()=>{if(confirm('저장한 테마를 지우고 아트머그 기본 주황색과 메인페이지 원래 디자인으로 되돌릴까요?'))commit(null)};
+  find('.th-reset').onclick=()=>{if(confirm('저장한 테마를 지우고 아트머그 기본 디자인으로 되돌릴까요?'))commit(null)};
 }
