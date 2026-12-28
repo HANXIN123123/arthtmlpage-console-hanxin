@@ -1,0 +1,175 @@
+/* Optional motion layer. All controls and information work without animation. */
+:root { --fx-ease:cubic-bezier(.22,.75,.24,1); --fx-spring:cubic-bezier(.2,.92,.32,1.3) }
+@keyframes fx-enter {from {opacity:.2;translate:0 9px} to {opacity:1;translate:0 0}}
+@keyframes fx-pop {from {scale:.96;opacity:.35} to {scale:1;opacity:1}}
+@keyframes fx-float {0%,100% {translate:0 0} 50% {translate:0 -8px}}
+@keyframes fx-sheen {from {background-position:140% 0} to {background-position:-40% 0}}
+@keyframes fx-pulse {0% {box-shadow:0 0 0 0 #17ac7c55} 90%,100% {box-shadow:0 0 0 11px #17ac7c00}}
+@keyframes fx-mark {from {transform:scale(.5)} 65% {transform:scale(1.15)} to {transform:scale(1)}}
+@keyframes fx-wave {
+  from {opacity:.25;clip-path:circle(0 at var(--wave-x) var(--wave-y))}
+  to {opacity:0;clip-path:circle(var(--wave-r) at var(--wave-x) var(--wave-y))}
+}
+@keyframes fx-underline {from {scale:0 1} to {scale:1 1}}
+@keyframes fx-dim {from {background-color:transparent;backdrop-filter:blur(0)}}
+@keyframes fx-trace {from {clip-path:inset(-5% 100% -5% -5%)} to {clip-path:inset(-5% -5% -5% -5%)}}
+@keyframes fx-scroll {from {opacity:.5;translate:0 14px} to {opacity:1;translate:0 0}}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* Let only the illustration move in depth. Keep the login target stationary. */
+  .studio-art {overflow:clip;min-width:0}
+  .studio-art img {
+    transform:perspective(1100px) translate3d(calc(var(--fx-dx,0)*13px),calc(var(--fx-dy,0)*10px),0)
+      rotateX(calc(var(--fx-dy,0)*-6deg)) rotateY(calc(var(--fx-dx,0)*8deg));
+    transition:transform .52s var(--fx-ease);animation:fx-float 3.35s .7s ease-in-out;
+  }
+  .studio-art:before {
+    inset:-20px;translate:calc(var(--fx-dx,0)*-10px) calc(var(--fx-dy,0)*-10px);
+    transition:translate .75s var(--fx-ease)
+  }
+  .studio-art:after {
+    content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(circle at var(--fx-x,50%) var(--fx-y,50%),#ffffffa8,transparent 38%);
+    opacity:0;transition:opacity .4s
+  }
+  .studio-art.fx-lit:after {opacity:1}
+  .login-card>*:not(.login-status),.privacy main {animation:fx-enter .55s var(--fx-ease) backwards}
+  .login-card>h1 {animation-delay:.055s}
+  .login-card>p:not(.login-status) {animation-delay:.11s}
+  .login-card>.google-btn {animation-delay:.16s}
+  :is(.login-logo,.logo-badge) img,.privacy main>img {transition:transform .38s var(--fx-spring),filter .35s}
+  .google-btn,.release-promo {position:relative;isolation:isolate}
+  .google-btn:after,.release-promo:after {
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(110deg,transparent 40%,#ffffff39 49%,transparent 58%) 140% 0/240% 100% no-repeat
+  }
+  :is(.google-btn,.release-promo):focus-visible:after {animation:fx-sheen .9s ease-out}
+  .google-btn svg,.release-promo svg,.fb-connect-form button svg,.fb-actions svg {transition:transform .34s var(--fx-spring)}
+  .google-btn.fx-lit {
+    background-image:radial-gradient(circle 160px at var(--fx-x) var(--fx-y),#ffffff23,transparent),var(--primary)
+  }
+  /* Touch and keyboard feedback */
+  :is(button:not(:disabled),.release-promo,.th-choices span) {
+    transition:scale .17s var(--fx-ease),translate .22s var(--fx-ease),background-color .2s,
+      color .2s,box-shadow .24s,border-color .2s
+  }
+  button:not(:disabled,.pe-play,.pe-tab):active,.release-promo:active,.th-choices label:active span {scale:.97}
+  .fx-wave {position:relative}
+  .fx-wave:before {
+    content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;
+    animation:fx-wave .43s ease-out both;pointer-events:none
+  }
+  :is(.connection-field,.th-url,.pe-field,.slot-editor label) {transition:color .22s}
+  :is(.connection-field,.th-url,.pe-field,.slot-editor label):focus-within {color:var(--main-dark)}
+  :is(input:not([type=range],[type=radio],[type=checkbox]),select,textarea) {transition:box-shadow .22s,border-color .22s}
+  /* Sidebar, dialogs and alerts */
+  .sidebar {transition:width .26s var(--fx-ease),transform .3s var(--fx-ease),visibility 0s}
+  .menu-item svg,.updates-trigger svg,.icon-btn svg,.updates-close svg {transition:transform .26s var(--fx-spring)}
+  .menu-item.active svg,.page-icon svg,.sidebar:not(.collapsed) .menu-item.active:after {animation:fx-mark .38s var(--fx-ease)}
+  .fb-connected-bar .dot {animation:fx-pulse 1.3s ease-out 2}
+  .page-panel.active {animation:fx-enter .28s var(--fx-ease)}
+  dialog[open] {animation:fx-pop .24s var(--fx-ease)}
+  dialog[open]::backdrop {animation:fx-dim .25s ease-out}
+  .release-chevron {transition:transform .26s var(--fx-ease)}
+  .release-entry[open] :is(.release-changes,.release-promo),.th-fonts details[open] textarea,
+  .fb-connect-card details[open] textarea,.pe-drive[open] button {animation:fx-enter .27s var(--fx-ease)}
+  :is(.fb-status,.connection-status,.pe-status,.login-status,.th-actions [role=status]):not(:empty) {animation:fx-enter .24s var(--fx-ease)}
+  .login-privacy,.privacy a,body>footer a,.connection-actions a,.th-page {
+    transition:color .2s,text-underline-offset .25s;text-underline-offset:3px
+  }
+  /* Analytics, schedule and portfolio */
+  .dash-grid:is(.three,.four) .dash-metric,.slot-grid>div,.pe-card:nth-child(-n+10),.th-layout>.th-stack>section,.th-preview {
+    animation:fx-pop .32s var(--fx-ease) backwards
+  }
+  :is(.dash-grid,.slot-grid,.pe-grid,.th-stack)>:nth-child(2) {animation-delay:.045s}
+  :is(.dash-grid,.slot-grid,.pe-grid,.th-stack)>:nth-child(3) {animation-delay:.09s}
+  :is(.dash-grid,.slot-grid,.pe-grid)>:nth-child(4) {animation-delay:.135s}
+  .dash-bar i {transform-origin:left;animation:fx-underline .72s .12s var(--fx-ease) backwards}
+  .dash-card svg[role=img] {animation:fx-trace 1s .12s var(--fx-ease) backwards}
+  .dash-card svg circle {transition:r .16s,stroke-width .16s}
+  .schedule-grid {animation:fx-enter .28s var(--fx-ease)}
+  .schedule-tabs [aria-pressed=true],.th-choices input:checked+span {animation:fx-pop .25s var(--fx-spring)}
+  .pe-editor .pe-tab[aria-pressed=true] {position:relative;border-bottom-color:transparent}
+  .pe-editor .pe-tab[aria-pressed=true]:after {
+    content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--main);
+    border-radius:4px;animation:fx-underline .3s var(--fx-ease)
+  }
+  .pe-preview img {transition:transform .42s var(--fx-ease)}
+  .th-switch i {transition:background-color .2s,box-shadow .24s}
+  .th-switch input:checked+i {box-shadow:0 2px 6px #7035cf30}
+  .th-switch i:after {transition:transform .27s var(--fx-spring)}
+  .th-presets button:before,.th-colors input[type=color] {transition:transform .25s var(--fx-spring)}
+  :is(.dash-metric,.pe-card,.connection-box,.th-colors>div,.slot-grid>div) {
+    transition:translate .23s var(--fx-ease),border-color .23s,box-shadow .23s
+  }
+  /* Scroll entry is progressive. No content waits for script or a scroll event. */
+  @supports (animation-timeline:view()) {
+    .dash-grid.two>.dash-card,.privacy main h2,.th-stack>.th-card.th-fonts {
+      animation:fx-scroll linear backwards;animation-timeline:view();
+      animation-range:entry 0% entry 32%
+    }
+    .dash-card svg[role=img],.dash-bar i {
+      animation-duration:auto;animation-delay:0s;animation-timeline:view();animation-range:entry 0% cover 22%
+    }
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :where(.fx-mouse) :is(.login-logo,.sidebar-top):hover img,
+  :where(.fx-mouse) .privacy main>img:hover {
+    transform:rotate(-8deg) scale(1.08);filter:drop-shadow(0 4px 6px #762fd033)
+  }
+  :where(.fx-mouse) :is(.google-btn:enabled,.release-promo):hover:after {animation:fx-sheen .9s ease-out}
+  :where(.fx-mouse) .google-btn:hover svg {transform:rotate(-10deg) scale(1.07)}
+  :where(.fx-mouse) .release-promo:hover svg {transform:translate(2px,-2px)}
+  :where(.fx-mouse) .fb-connect-form button:hover svg {transform:translateX(3px)}
+  :where(.fx-mouse) #fbRefreshBtn:hover svg {transform:rotate(80deg)}
+  :where(.fx-mouse) .updates-close:hover svg {transform:rotate(90deg)}
+  :where(.fx-mouse) .menu-item:hover svg,
+  :where(.fx-mouse) .updates-trigger:hover svg {transform:translateY(-1px) scale(1.12)}
+  :where(.fx-mouse) .icon-btn:hover svg {transform:scale(1.12)}
+  :where(.fx-mouse) :is(.login-privacy,.privacy a,body>footer a,.connection-actions a,.th-page):hover {
+    color:var(--main);text-decoration:underline;text-underline-offset:6px
+  }
+  :where(.fx-mouse) :is(.btn-confirm,.pe-primary,.th-save,.dash-button):enabled:hover {translate:0 -2px;box-shadow:0 5px 12px #5b21b616}
+  :where(.fx-mouse) .schedule-day:enabled:hover {translate:0 -3px}
+  :where(.fx-mouse) .dash-card svg circle:hover {r:6px;stroke-width:2px}
+  :where(.fx-mouse) .pe-card:hover .pe-preview img {transform:scale(1.05)}
+  :where(.fx-mouse) .th-presets button:enabled:hover:before,
+  :where(.fx-mouse) .th-colors label:hover input[type=color] {transform:scale(1.13)}
+  :where(.fx-mouse) .slot-grid>div:hover,
+  :where(.fx-mouse) .dash-metric:hover,
+  :where(.fx-mouse) .pe-card:hover,
+  :where(.fx-mouse) .th-colors>div:hover {
+    translate:0 -3px;box-shadow:0 8px 20px #48239a12;border-color:#c9b8f4
+  }
+  :where(.fx-mouse) .connection-box:hover {border-color:#d1baff}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.dash-metric,.pe-card,.connection-box,.th-colors>div) {position:relative}
+  :is(.dash-metric,.pe-card,.connection-box,.th-colors>div):after,#fbConnectCard:before {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+    transition:opacity .28s;background:radial-gradient(210px circle at var(--fx-x,50%) var(--fx-y,50%),#9d66ff13,transparent)
+  }
+  .dash-grid.three .dash-metric:first-child:after {
+    background:radial-gradient(170px circle at var(--fx-x,50%) var(--fx-y,50%),#ffffff2e,transparent)
+  }
+  :is(.dash-metric,.pe-card,.connection-box,.th-colors>div).fx-lit:after,#fbConnectCard.fx-lit:before {opacity:1}
+}
+@media (max-width:880px) and (prefers-reduced-motion:no-preference) {
+  .sidebar:not(.mobile-open) {transition-delay:0s,0s,.3s}
+  .sidebar.mobile-open .menu-item {animation:fx-enter .25s var(--fx-ease) backwards}
+  .sidebar.mobile-open .menu-item:nth-child(2) {animation-delay:35ms}
+  .sidebar.mobile-open .menu-item:nth-child(3) {animation-delay:70ms}
+  .sidebar.mobile-open .menu-item:nth-child(4) {animation-delay:105ms}
+  .sidebar.mobile-open .menu-item:nth-child(5) {animation-delay:140ms}
+  .studio-art img {animation-duration:2.8s}
+}
+@media (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  button:enabled:active,.th-choices label:active span {scale:.96}
+  .th-switch:active i {box-shadow:0 0 0 5px var(--main-pale)}
+  .pe-card:active .pe-preview img {transform:scale(1.025)}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

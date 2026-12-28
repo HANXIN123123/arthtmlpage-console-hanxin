@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="49 70 365 315" fill="#ff6113">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="49 70 365 315" fill="url(#ink)">
   <title>ART MUG</title>
-  <g stroke="#ff6113" stroke-width="9.3" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="66" y1="100" x2="319" y2="356">
+      <stop stop-color="#5b21b6"/>
+      <stop offset=".48" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#b455f5"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#ink)" stroke-width="9.3" fill="none" stroke-linejoin="round">
     <path d="M56 76.8H332.3V291C332.3 344 301 378.7 251 378.7L135 378.3C89 378.3 56 346.5 56 291Z"/>
     <path d="M332 127.3C376 127.3 407.2 158.5 407.2 211S377 293 332 293M332 152C361 152 379 174.5 379 210.2S360.5 268.6 332 268.6"/>
   </g>

@@ -1,4 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 620" fill="none">
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .trail { animation: draw 1.2s .22s cubic-bezier(.26,.65,.33,1) backwards }
+      .stylus { animation: write 1.2s .22s cubic-bezier(.26,.65,.33,1) backwards }
+      .palette { animation: settle 1s .14s ease-out backwards }
+      .orbit { animation: orbit 4s ease-out backwards }
+      use { animation: sparkle 1.8s ease-in-out 2 }
+      use:nth-of-type(2n) { animation-delay:.45s }
+      use:nth-of-type(3n) { animation-delay:.8s }
+    }
+    @keyframes draw { from { stroke-dashoffset:110 } to { stroke-dashoffset:0 } }
+    @keyframes write {
+      from { transform:translate(322px,393px) rotate(41deg) }
+      48% { transform:translate(372px,391px) rotate(37deg) }
+      to { transform:translate(427px,362px) rotate(35deg) }
+    }
+    @keyframes settle {
+      from { transform:translate(82px,411px) rotate(6deg);opacity:0 }
+      65% { transform:translate(92px,381px) rotate(13deg) }
+      to { transform:translate(91px,386px) rotate(12deg) }
+    }
+    @keyframes orbit { from { stroke-dashoffset:88 } to { stroke-dashoffset:0 } }
+    @keyframes sparkle { 45% { opacity:.25 } 75% { opacity:1 } }
+  </style>
   <defs>
     <linearGradient id="edge" x2=".3" y2="1">
       <stop stop-color="#eee8ff"/><stop offset="1" stop-color="#ab91f3"/>
@@ -39,7 +63,7 @@
   </defs>
   <g transform="rotate(-25 340 310)" stroke="#fff">
     <ellipse cx="340" cy="310" rx="337" ry="163" stroke-width="1.6" opacity=".87"/>
-    <ellipse cx="340" cy="310" rx="322" ry="150" stroke-dasharray="3 8" stroke-width="2" opacity=".7"/>
+    <ellipse class="orbit" cx="340" cy="310" rx="322" ry="150" stroke-dasharray="3 8" stroke-width="2" opacity=".7"/>
     <circle cx="13" cy="271" r="7" fill="#fff"/>
   </g>
   <use href="#star" transform="translate(118 158) scale(1.2)" fill="#9062f5"/>
@@ -72,19 +96,19 @@
         <path fill="url(#violet)" d="M-2 122Q45 113 119 173C180 211 289 101 342 147V253H-2Z"/>
         <path fill="url(#night)" d="M-8 179Q42 144 122 179C212 223 272 113 358 149V260H-8Z"/>
         <path fill="url(#night)" d="M-5 235C112 120 186 261 353 174V268H-5Z"/>
-        <path d="M-10 200C96 136 170 255 253 198" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
-        <g stroke="white" fill="#8760ed" stroke-width="3"><circle cx="65" cy="181" r="6"/><circle cx="253" cy="198" r="7"/></g>
+        <path class="trail" stroke-dasharray="360" d="M-10 200C96 136 170 255 274 198" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+        <g stroke="white" fill="#8760ed" stroke-width="3"><circle cx="65" cy="181" r="6"/><circle cx="274" cy="198" r="7"/></g>
       </g>
     </g>
   </g>
-  <g transform="translate(427 362) rotate(35)" filter="url(#soft)">
+  <g class="stylus" transform="translate(427 362) rotate(35)" filter="url(#soft)">
     <path d="M0 0-8-25H8Z" stroke="#382166" stroke-linejoin="round" stroke-width="5" fill="#382166"/>
     <path d="M-5-14-21-64H21L5-14Q0-11-5-14" fill="url(#silver)"/>
     <path d="M-21-62V-275A21 21 0 0 1 21-275V-62Q0-52-21-62" fill="url(#pen)"/>
     <path d="M-21-84Q0-75 21-84V-75Q0-66-21-75ZM-21-254Q0-245 21-254V-244Q0-235-21-244Z" fill="url(#silver)"/>
     <path d="M-11-233V-101" stroke="white" opacity=".45" stroke-width="4" stroke-linecap="round"/>
   </g>
-  <g transform="translate(91 386) rotate(12)" filter="url(#lift)">
+  <g class="palette" transform="translate(91 386) rotate(12)" filter="url(#lift)">
     <rect width="215" height="74" y="6" rx="23" fill="url(#edge)"/>
     <rect width="215" height="74" rx="23" fill="url(#glass)" stroke="white" stroke-width="3"/>
     <circle cx="37" cy="37" r="21" fill="#6030d9"/>

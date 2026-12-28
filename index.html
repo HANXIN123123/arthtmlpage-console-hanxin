@@ -442,17 +442,18 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
 <link rel="stylesheet" href="./dashboard.css?v=0.0.5">
 <link rel="stylesheet" href="./portfolio-editor.css?v=0.0.2">
 <link rel="stylesheet" href="./theme-editor.css?v=multi1">
-<link rel="icon" type="image/svg+xml" href="./artmug.svg">
-<link rel="stylesheet" href="./console.css?v=0.0.7">
+<link rel="icon" type="image/svg+xml" href="./artmug.svg?v=violet1">
+<link rel="stylesheet" href="./console.css?v=studio1">
+<link rel="stylesheet" href="./motion.css?v=1">
 </head>
 <body>
 
 <!-- ===== 로그인 게이트 ===== -->
 <div class="login-gate" id="loginGate">
-  <div class="studio-art" aria-hidden="true"><img src="./studio.svg" alt="" width="680" height="620"></div>
+  <div class="studio-art" aria-hidden="true"><img src="./studio.svg?v=motion1" alt="" width="680" height="620"></div>
   <div class="login-panel">
   <div class="login-card">
-    <div class="login-logo"><img src="./artmug.svg" alt="" width="46" height="40"><span>Artmug</span></div>
+    <div class="login-logo"><img src="./artmug.svg?v=violet1" alt="" width="46" height="40"><span>Artmug</span></div>
     <h1>운영 콘솔 로그인</h1>
     <p>Google 계정으로 로그인한 후<br>관리할 Firebase 프로젝트를 연결하세요.</p>
     <button class="google-btn" id="loginBtn" type="button">
@@ -470,7 +471,7 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   <!-- ===== 사이드바 ===== -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
-      <div class="logo-badge"><img src="./artmug.svg" alt="Artmug" width="46" height="40"></div>
+      <div class="logo-badge"><img src="./artmug.svg?v=violet1" alt="Artmug" width="46" height="40"></div>
       <div class="logo-text">
         <strong>운영 콘솔</strong>
         <span>Artmug Admin</span>
@@ -510,7 +511,7 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
       <button class="updates-trigger" id="updatesTrigger" type="button" title="업데이트 로그"
               aria-label="업데이트 로그" aria-haspopup="dialog" aria-controls="updatesDialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg>
-        <span>업데이트 로그</span><span class="build-label">v0.0.7</span>
+        <span>업데이트 로그</span><span class="build-label">v0.0.6</span>
       </button>
     </div>
   </aside>
@@ -630,16 +631,6 @@ details summary{cursor:pointer;color:var(--main);font-size:13px;padding:10px 0;}
   </header>
   <div class="release-log" tabindex="0" role="region" aria-label="버전별 업데이트 내역">
     <details class="release-entry" name="console-releases" open>
-      <summary>
-        <span class="release-meta"><span class="release-version">0.0.7 ver</span><time datetime="2026-12-29">2026년 12월 29일</time></span>
-        <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </summary>
-      <ul class="release-changes">
-        <li>로그인 화면과 사이드바에 아트머그 로고를 적용하고, 콘솔 전반의 글자와 버튼, 여백을 정돈했습니다.</li>
-        <li>작은 화면에서도 통계와 일정, 포트폴리오, 테마 설정을 읽기 쉽도록 배치를 다듬었습니다.</li>
-      </ul>
-    </details>
-    <details class="release-entry" name="console-releases">
       <summary>
         <span class="release-meta"><span class="release-version">0.0.6 ver</span><time datetime="2026-12-27">2026년 12월 27일</time></span>
         <svg class="release-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -1385,6 +1376,7 @@ async function getImageBlobUrl(fileId) {
 <script src="./analytics-setup.js"></script>
 <script src="./page-links.js?v=0.0.1"></script>
 <script type="module" src="./theme-editor.js?v=multi1"></script>
+<script defer src="./motion.js?v=1"></script>
 </body>
 </html>
 
